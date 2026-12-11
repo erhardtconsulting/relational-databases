@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      COURSE_HEAD: 461edae5200293c64afd436552923d3821110597
+      COURSE_HEAD: 53363907aa5d065edb3c9ff612a6314ba0191651
       PANDOC_IMAGE: docker.io/pandoc/extra@sha256:71b049124b0a424bdaa89a7efb33c94f1d0fcde0801ebc6942a91bcd089fedbe
       VEREIN_IMAGE: ghcr.io/erhardtconsulting/relational-databases:vereindb-17.4@sha256:8931ec68a8f3534065493a6ab1d974ccf3a3a294db28acbdd25b08817e74cb18
     steps:
@@ -25,6 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Confirm course files match the PR head
+        id: course-diff
         run: |
           git rev-parse "$COURSE_HEAD"
           git diff --exit-code "$COURSE_HEAD" HEAD -- AGENTS.md docs slides exercises postgres
@@ -63,6 +64,7 @@ jobs:
           pdfinfo "$RUNNER_TEMP/workshop-pdfs/2 - Feedbackbogen.pdf" | grep -Eq '^Pages:[[:space:]]+1$'
 
       - name: Execute all published SQL in the pinned course container
+        if: ${{ !cancelled() && steps.course-diff.outcome == 'success' }}
         run: |
           podman run --detach --name verein "$VEREIN_IMAGE"
           trap 'if (( $? != 0 )); then podman logs --tail 40 verein; fi; podman rm -f verein' EXIT
@@ -101,6 +103,7 @@ jobs:
           printf 'Executed the six scaffold blocks and two slide examples\n'
 
       - name: Verify full fixture, constraints, results and public invariants in a fresh container
+        if: ${{ !cancelled() && steps.course-diff.outcome == 'success' }}
         env:
           QA_FIXTURE: ${{ secrets.ERHA_113_QA_FIXTURE }}
         run: |
