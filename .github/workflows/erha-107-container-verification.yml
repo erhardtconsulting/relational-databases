@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Confirm course files match the PR head
         run: git diff --exit-code "$COURSE_HEAD" HEAD -- docs slides exercises postgres
@@ -51,7 +51,7 @@ jobs:
       - name: Execute all published SQL in the pinned course container
         run: |
           podman run --detach --name verein "$VEREIN_IMAGE"
-          trap 'podman logs verein; podman rm -f verein' EXIT
+          trap 'if (( $? != 0 )); then podman logs --tail 40 verein; fi; podman rm -f verein' EXIT
           psql() {
             podman exec -i --env PGPASSWORD=vereinuser verein \
               psql -X -h 127.0.0.1 -U vereinuser -d verein -v ON_ERROR_STOP=1 "$@"
@@ -65,7 +65,7 @@ jobs:
 
           # Check seed references directly against the fixture printed in the brief.
           brief='exercises/9_projektwerkstatt/1 - Projektauftrag.md'
-          mapfile -t ids < <(awk -F'`' '/^\| (A|B|P1|P2) \|/ { print $2 }' "$brief")
+          mapfile -t ids < <(awk -F'`' 'NF == 3 && /^\| (A|B|P1|P2) \|/ { print $2 }' "$brief")
           test "${#ids[@]}" = 4
           for id in "${ids[@]}"; do
             [[ "$id" =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]
@@ -81,7 +81,7 @@ jobs:
           test "$(grep -c '^```sql$' "$brief")" = 6
           test "$(grep -c '^```sql$' "$deck")" = 2
           extract_sql "$brief" | psql
-          extract_sql "$deck" | psql -At | tee "$RUNNER_TEMP/deck-results.txt"
-          grep -Fxq 'E1|2' "$RUNNER_TEMP/deck-results.txt"
-          test "$(wc -l < "$RUNNER_TEMP/deck-results.txt")" = 4
+          deck_result=$(extract_sql "$deck" | psql -qAt)
+          test "$deck_result" = 'E1|2'
+          printf 'View example: %s; index example: no rows from the empty table\n' "$deck_result"
           printf 'Executed the six scaffold blocks and two slide examples\n'
