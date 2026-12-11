@@ -1,4 +1,4 @@
-name: ERHA-107 container verification
+name: ERHA-113 workshop acceptance
 
 on:
   push:
@@ -14,9 +14,9 @@ defaults:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
-      COURSE_HEAD: 3b986a3bda9a5f9441092753bfd8efd9ae779601
+      COURSE_HEAD: 461edae5200293c64afd436552923d3821110597
       PANDOC_IMAGE: docker.io/pandoc/extra@sha256:71b049124b0a424bdaa89a7efb33c94f1d0fcde0801ebc6942a91bcd089fedbe
       VEREIN_IMAGE: ghcr.io/erhardtconsulting/relational-databases:vereindb-17.4@sha256:8931ec68a8f3534065493a6ab1d974ccf3a3a294db28acbdd25b08817e74cb18
     steps:
@@ -25,21 +25,34 @@ jobs:
           fetch-depth: 0
 
       - name: Confirm course files match the PR head
-        run: git diff --exit-code "$COURSE_HEAD" HEAD -- docs slides exercises postgres
+        run: |
+          git rev-parse "$COURSE_HEAD"
+          git diff --exit-code "$COURSE_HEAD" HEAD -- AGENTS.md docs slides exercises postgres
 
       - name: Check runner tools
         run: |
-          if ! command -v podman || ! command -v pdftotext || ! command -v pdfinfo; then
+          if ! command -v podman || ! command -v pdftotext || ! command -v pdfinfo || ! command -v pdftoppm; then
             sudo apt-get update
             sudo apt-get install -y podman poppler-utils
           fi
           podman --version
 
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - name: Render the Marp deck
+        run: |
+          npm ci
+          npm run slides:pdf
+          mkdir -p "$RUNNER_TEMP/workshop-pdfs"
+          cp 'slides/_build/9 - Projektwerkstatt Verein.pdf' "$RUNNER_TEMP/workshop-pdfs/"
+
       - name: Render and inspect both worksheets with Pandoc and Eisvogel
         run: |
           for title in '1 - Projektauftrag' '2 - Feedbackbogen'; do
-            pdf="$RUNNER_TEMP/$title.pdf"
-            podman run --rm -v "$PWD:/data:ro" -v "$RUNNER_TEMP:/output" "$PANDOC_IMAGE" \
+            pdf="$RUNNER_TEMP/workshop-pdfs/$title.pdf"
+            podman run --rm -v "$PWD:/data:ro" -v "$RUNNER_TEMP/workshop-pdfs:/output" "$PANDOC_IMAGE" \
               --template eisvogel -f markdown -t pdf \
               "/data/exercises/9_projektwerkstatt/$title.md" -o "/output/$title.pdf"
             test -s "$pdf"
@@ -47,6 +60,7 @@ jobs:
             pdftotext "$pdf" - > "$RUNNER_TEMP/$title.txt"
             grep -q "${title#* - }" "$RUNNER_TEMP/$title.txt"
           done
+          pdfinfo "$RUNNER_TEMP/workshop-pdfs/2 - Feedbackbogen.pdf" | grep -Eq '^Pages:[[:space:]]+1$'
 
       - name: Execute all published SQL in the pinned course container
         run: |
@@ -85,3 +99,25 @@ jobs:
           test "$deck_result" = 'E1|2'
           printf 'View example: %s; index example: no rows from the empty table\n' "$deck_result"
           printf 'Executed the six scaffold blocks and two slide examples\n'
+
+      - name: Verify full fixture, constraints, results and public invariants in a fresh container
+        env:
+          QA_FIXTURE: ${{ secrets.ERHA_113_QA_FIXTURE }}
+        run: |
+          test -n "$QA_FIXTURE"
+          podman run --detach --name verein "$VEREIN_IMAGE"
+          trap 'podman rm -f verein' EXIT
+          for attempt in {1..60}; do
+            if podman exec --env PGPASSWORD=vereinuser verein psql -X -h 127.0.0.1 -U vereinuser -d verein -Atc 'SELECT 1' > /dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          printf '%s\n' "$QA_FIXTURE" | env -u QA_FIXTURE python3 -
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ always() }}
+        with:
+          name: erha-113-workshop-pdfs
+          path: ${{ runner.temp }}/workshop-pdfs/*.pdf
+          if-no-files-found: error
