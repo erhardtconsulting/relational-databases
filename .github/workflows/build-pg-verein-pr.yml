@@ -15,12 +15,12 @@ permissions:
 
 jobs:
   get-version:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       postgres: ${{ steps.postgres_version.outputs.POSTGRES_VERSION }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Get Postgres version
         id: postgres_version
@@ -30,7 +30,7 @@ jobs:
   call-build-workflow:
     name: Build & Push
     needs: get-version
-    uses: erhardtconsulting/relational-databases/.github/workflows/build-container.yml@main
+    uses: erhardtconsulting/relational-databases/.github/workflows/build-container.yml@f84b3d205cf8f830c5124e50958726a1e6bbde3b # main
     with:
       context: "postgres"
       dockerfile: "postgres/verein.Dockerfile"
