@@ -1,0 +1,87 @@
+name: ERHA-107 container verification
+
+on:
+  push:
+    branches: [ci/erha-107-container-verification]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      COURSE_HEAD: 3b986a3bda9a5f9441092753bfd8efd9ae779601
+      PANDOC_IMAGE: docker.io/pandoc/extra@sha256:71b049124b0a424bdaa89a7efb33c94f1d0fcde0801ebc6942a91bcd089fedbe
+      VEREIN_IMAGE: ghcr.io/erhardtconsulting/relational-databases:vereindb-17.4@sha256:8931ec68a8f3534065493a6ab1d974ccf3a3a294db28acbdd25b08817e74cb18
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+
+      - name: Confirm course files match the PR head
+        run: git diff --exit-code "$COURSE_HEAD" HEAD -- docs slides exercises postgres
+
+      - name: Check runner tools
+        run: |
+          if ! command -v podman || ! command -v pdftotext || ! command -v pdfinfo; then
+            sudo apt-get update
+            sudo apt-get install -y podman poppler-utils
+          fi
+          podman --version
+
+      - name: Render and inspect both worksheets with Pandoc and Eisvogel
+        run: |
+          for title in '1 - Projektauftrag' '2 - Feedbackbogen'; do
+            pdf="$RUNNER_TEMP/$title.pdf"
+            podman run --rm -v "$PWD:/data:ro" -v "$RUNNER_TEMP:/output" "$PANDOC_IMAGE" \
+              --template eisvogel -f markdown -t pdf \
+              "/data/exercises/9_projektwerkstatt/$title.md" -o "/output/$title.pdf"
+            test -s "$pdf"
+            pdfinfo "$pdf"
+            pdftotext "$pdf" - > "$RUNNER_TEMP/$title.txt"
+            grep -q "${title#* - }" "$RUNNER_TEMP/$title.txt"
+          done
+
+      - name: Execute all published SQL in the pinned course container
+        run: |
+          podman run --detach --name verein "$VEREIN_IMAGE"
+          trap 'podman logs verein; podman rm -f verein' EXIT
+          psql() {
+            podman exec -i --env PGPASSWORD=vereinuser verein \
+              psql -X -h 127.0.0.1 -U vereinuser -d verein -v ON_ERROR_STOP=1 "$@"
+          }
+          for attempt in {1..60}; do
+            if psql -Atc 'SELECT 1' > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          test "$(psql -Atc 'SHOW server_version_num')" = 170004
+          printf 'PostgreSQL 17.4 ready as vereinuser\n'
+
+          # Check seed references directly against the fixture printed in the brief.
+          brief='exercises/9_projektwerkstatt/1 - Projektauftrag.md'
+          mapfile -t ids < <(awk -F'`' '/^\| (A|B|P1|P2) \|/ { print $2 }' "$brief")
+          test "${#ids[@]}" = 4
+          for id in "${ids[@]}"; do
+            [[ "$id" =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]
+          done
+          test "$(psql -Atc "SELECT COUNT(*) FROM public.anlass WHERE anlaid IN ('${ids[0]}', '${ids[1]}')")" = 2
+          test "$(psql -Atc "SELECT COUNT(*) FROM public.person WHERE persid IN ('${ids[2]}', '${ids[3]}')")" = 2
+          printf 'All four fixture references exist\n'
+
+          deck='slides/9 - Projektwerkstatt Verein.md'
+          extract_sql() {
+            awk '/^```sql$/ { in_sql=1; next } /^```$/ { in_sql=0 } in_sql' "$1"
+          }
+          test "$(grep -c '^```sql$' "$brief")" = 6
+          test "$(grep -c '^```sql$' "$deck")" = 2
+          extract_sql "$brief" | psql
+          extract_sql "$deck" | psql -At | tee "$RUNNER_TEMP/deck-results.txt"
+          grep -Fxq 'E1|2' "$RUNNER_TEMP/deck-results.txt"
+          test "$(wc -l < "$RUNNER_TEMP/deck-results.txt")" = 4
+          printf 'Executed the six scaffold blocks and two slide examples\n'
