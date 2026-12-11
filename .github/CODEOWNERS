@@ -1,0 +1,14 @@
+# The board owner is the required reviewer for learning-content changes.
+/docs/ @chrootlogin
+/slides/ @chrootlogin
+/exercises/ @chrootlogin
+/postgres/sql/verein/ @chrootlogin
+**/quiz/ @chrootlogin
+**/quizzes/ @chrootlogin
+**/solution/ @chrootlogin
+**/solutions/ @chrootlogin
+**/lesson/ @chrootlogin
+**/lessons/ @chrootlogin
+**/*quiz* @chrootlogin
+**/*solution* @chrootlogin
+**/*lesson* @chrootlogin

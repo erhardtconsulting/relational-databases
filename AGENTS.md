@@ -109,6 +109,10 @@ Prefer Mermaid (` ```{mermaid} ` in MyST) for ER diagrams, flowcharts, and seque
 - `postgres/verein.Dockerfile` contains intentional teaching-only default credentials; do not treat them as production secrets and do not add real secrets anywhere.
 - Commit messages follow Conventional Commits (`feat(...)`, `fix(...)`, `chore(...)`, `ci(...)`).
 
+## Learning-content merge policy
+
+Only the board may merge pull requests that change learning content, including textbook, slides, exercises, the `verein` SQL assets, quizzes, solutions, and lesson materials. Agents must not merge these pull requests. Agents may merge dependency-update pull requests only when they contain no learning-content changes; the board merges any mixed-content pull request.
+
 ## Path-specific rules (mandatory)
 
 Additional rules for specific areas live in `.github/instructions/`. They apply to **every agent and tool**, not only GitHub Copilot. Copilot loads them automatically via their `applyTo` front matter. All other tools (Claude Code, Codex, Cursor, Gemini CLI, Aider, etc.) **must read the matching file before creating or editing files in that area**. When a change touches several areas, read every matching file.
