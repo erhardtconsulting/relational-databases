@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#a81648"/>
+    </marker>
+  </defs>
+  <g fill="#fff" stroke="#56616b" stroke-width="2">
+    <rect x="36" y="68" width="218" height="104" rx="12"/>
+    <rect x="746" y="68" width="218" height="104" rx="12"/>
+  </g>
+  <g fill="none" stroke="#a81648" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M270 94H729"/>
+    <path d="M730 146H271"/>
+  </g>
+  <g fill="#20242a" font-family="Arial, sans-serif" font-size="28" text-anchor="middle">
+    <text x="145" y="130" font-weight="bold">Titel</text>
+    <text x="855" y="130" font-weight="bold">Exemplar</text>
+    <text x="500" y="73">hat 0 bis viele Exemplare</text>
+    <text x="500" y="182">gehört zu genau 1 Titel</text>
+  </g>
+</svg>

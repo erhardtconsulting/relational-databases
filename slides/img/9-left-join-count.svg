@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#a81648"/>
+    </marker>
+  </defs>
+  <g fill="#fff" stroke="#56616b" stroke-width="2">
+    <rect x="20" y="47" width="200" height="174" rx="12"/>
+    <rect x="340" y="47" width="320" height="174" rx="12"/>
+    <rect x="780" y="47" width="200" height="174" rx="12"/>
+  </g>
+  <g fill="none" stroke="#a81648" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M231 96H272L324 75"/>
+    <path d="M231 96H272L324 122"/>
+    <path d="M231 183H324" stroke-dasharray="6 5"/>
+    <path d="M675 76L733 96H764"/>
+    <path d="M675 122L733 96H764"/>
+    <path d="M675 183H764" stroke-dasharray="6 5"/>
+  </g>
+  <g fill="#20242a" font-family="Arial, sans-serif" font-size="25" text-anchor="middle">
+    <text x="120" y="31" font-weight="bold">Exemplare</text>
+    <text x="500" y="31" font-weight="bold">Nach LEFT JOIN</text>
+    <text x="880" y="31" font-weight="bold">Ausleihen zählen</text>
+    <text x="120" y="104">E1</text>
+    <text x="120" y="191">E2</text>
+    <text x="500" y="83">E1 | Ausleih-ID 41</text>
+    <text x="500" y="129">E1 | Ausleih-ID 42</text>
+    <text x="500" y="191">E2 | NULL</text>
+    <text x="880" y="104">E1: 2</text>
+    <text x="880" y="191">E2: 0</text>
+  </g>
+</svg>

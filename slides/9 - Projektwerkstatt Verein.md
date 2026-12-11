@@ -1,6 +1,8 @@
 ---
 theme: hftm
 footer: 'Projektwerkstatt Verein'
+style: |
+  section.sql-demo pre code { font-size: 1.2em; }
 ---
 <!-- _class: lead -->
 
@@ -67,10 +69,7 @@ footer: 'Projektwerkstatt Verein'
 
 ## Beispiel: Titel und Exemplare
 
-| Leserichtung | Minimum | Maximum |
-|:---|:---:|:---:|
-| Exemplare pro Titel | 0 | viele |
-| Titel pro Exemplar | 1 | 1 |
+![Ein Titel hat 0 bis viele Exemplare. Ein Exemplar gehört zu genau einem Titel.](img/9-title-copies.svg)
 
 **Im Projekt:** Zeichne das ER-Modell und leite die Tabellen ab. Markiere die Schlüssel, löse n:m auf und begründe, warum du ein Attribut nur einmal speicherst.
 
@@ -78,7 +77,7 @@ footer: 'Projektwerkstatt Verein'
 
 # Tabellen erstellen und Testdaten laden
 <!--
-- Vor L3 pro Paar die eigene PostgreSQL-17.4-Kursinstanz, Login als vereinuser, vier Referenz-IDs und Prüf-IDs vorbereiten; dieselbe Instanz für L4–L6 behalten.
+- Vor L3 pro Paar eine eigene Instanz aus dem fixierten Kursimage starten: ghcr.io/erhardtconsulting/relational-databases:vereindb-17.4@sha256:8931ec68a8f3534065493a6ab1d974ccf3a3a294db28acbdd25b08817e74cb18 (Werkstatt-Spezifikation Rev. 3, §5.2). Login als vereinuser, vier Referenz-IDs und Prüf-IDs vorab prüfen; dieselbe Instanz für L4–L6 behalten.
 - L3 (Z3): 8 Min Einstieg und Verbindung, 22 Min Hauptlauf, 10 Min Fehlerproben, 5 Min Schlusskontrolle/Sicherung/Puffer.
 - Checkpoint nach dem Hauptlauf: vier Schichten und vier Zuteilungen. Bei fehlender Tabelle zuerst Schema und DDL-Reihenfolge prüfen. Vor Unterrichtseinsatz L3 gemäss Spezifikation in 45 Min mit einem Paar erproben.
 -->
@@ -127,15 +126,12 @@ footer: 'Projektwerkstatt Verein'
 # Treffer zählen mit LEFT JOIN
 <!--
 - L4 (Z4): 8 Min Wiedereinstieg/Puffer, 7 Min Vorhersage, 23 Min Abfragen, 7 Min Abgleich.
-- Die Tabelle nutzt Bibliotheksdaten. Beim Projekt erst nachdem Paare ihre Sollwerte gezeichnet haben den Join-Hinweis geben. Fehlt Abbau, die erhaltende Seite und den Filter prüfen; ist die Anzahl 1, die Platzhalterzeile zählen lassen. Material aus B deckt einen fehlenden Anlassfilter auf.
+- Die Grafik nutzt Bibliotheksdaten. Verfolge E2: Der LEFT JOIN erhält das Exemplar, ergänzt NULL, und COUNT(AusleihID) zählt diesen Platzhalter nicht. COUNT(*) würde die Platzhalterzeile mitzählen (1 statt 0). Beim Projekt erst nach der Ergebnisvorhersage den Join-Hinweis geben. Fehlt Abbau, die erhaltende Seite und den Filter prüfen. Material aus B deckt einen fehlenden Anlassfilter auf.
 -->
 
 ## Beispiel: Ausleihen pro Exemplar
 
-| Exemplar | Ausleih-ID nach dem Join | `COUNT(*)` | `COUNT(AusleihID)` |
-|:---|:---|---:|---:|
-| E1 | 41, 42 (zwei Zeilen) | 2 | 2 |
-| E2 | `NULL` (eine Zeile) | 1 | 0 |
+![LEFT JOIN: E1 passt zu den Ausleihen 41 und 42; E2 bleibt mit NULL erhalten. COUNT(AusleihID) pro Exemplar ergibt E1: 2 und E2: 0.](img/9-left-join-count.svg)
 
 **Im Projekt:** Zeichne zuerst die erwarteten Zeilen. Erkläre danach Join, Filter und gezählte Spalte.
 
@@ -146,6 +142,7 @@ footer: 'Projektwerkstatt Verein'
 - L5 (Z5): 8 Min Rückblick/Demo über beide Folien, 23 Min Umsetzung, 10 Min Resultat- und Indexcheck, 4 Min Puffer.
 - Beide Syntaxbeispiele laufen in derselben Sitzung: zuerst diese temporäre View, dann die temporäre Tabelle der nächsten Folie. Bei unterschiedlichen Resultaten zuerst den Filter vergleichen. Ist nur A in der View, den Unterschied zwischen allgemeiner View und gefilterter Abfrage zeigen.
 -->
+<!-- _class: sql-demo -->
 
 ## Beispiel: Ausleihübersicht
 
@@ -167,6 +164,7 @@ Resultat: **E1 | 2**
 - Das Beispiel dient nur der Syntax; es weist keinen Geschwindigkeitsgewinn nach.
 - Lass das Paar im Objektbrowser Tabelle und Spalte zeigen und erst bei einem redundanten Index auf die vorhandenen Schlüsselindizes hinweisen. Mögliche Nachteile: zusätzlicher Speicher sowie mehr Aufwand beim Schreiben.
 -->
+<!-- _class: sql-demo -->
 
 ## Beispiel: Exemplare nach Titel filtern
 
