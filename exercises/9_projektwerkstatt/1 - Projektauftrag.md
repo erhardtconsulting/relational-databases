@@ -86,12 +86,12 @@ Verwende für neue Testzeilen einen freien Primärschlüssel, sofern dein Modell
 
 Speichere die vollständigen vier Schicht- und vier Zuteilungszeilen vor den Proben. Führe jede Probe separat im selben DBeaver-Editor und in derselben Sitzung aus: Starte mit `BEGIN`, führe genau den vorgesehenen Versuch aus und notiere die passende Fehlermeldung. Falls DBeaver nach dem Fehler stoppt, führe `ROLLBACK` separat aus. Rolle auch zurück, wenn der Versuch unerwartet gelingt; korrigiere dann den Constraint und wiederhole die Probe. Vergleiche nach den Proben alle gültigen Zeilen mit dem gespeicherten Stand, nicht nur die Anzahl. Sichere den Stand und wechsle für L4 mit deinem Gegenüber die Rolle am Rechner. Es gibt keine Hausaufgabe.
 
-**L4 – Abfragen.** Sage die Ergebniszeilen zuerst von Hand vorher. Vergleiche danach die Werte unabhängig von ihrer Reihenfolge.
+**L4 – Abfragen.** Sage die Ergebniszeilen zuerst von Hand vorher. Vergleiche danach die Werte unabhängig von ihrer Reihenfolge. Erkläre für die Übersicht kurz, warum du diesen Join, diesen Anlassfilter und diese gezählte Spalte gewählt hast.
 
 | Abfrage | Ausgabespalten | Soll |
 |:---|:---|:---|
 | Einsatzliste, gefiltert nach Schichtschlüssel | Schichtbezeichner, Personennummer | Aufbau: je eine Zeile für P1 und P2; Abbau: keine Zeile |
-| Schichtübersicht, gefiltert nach Anlass A | Anlass-ID, Schichtbezeichner, Anzahl Zuteilungen | Aufbau = 2, Empfang = 1, Abbau = 0; keine Zeile von B |
+| Schichtübersicht, gefiltert nach Anlass A | Anlass-ID, Schichtbezeichner, Anzahl Zuteilungen | Genau eine Zeile je Schicht: Aufbau = 2, Empfang = 1, Abbau = 0; keine Zeile von B |
 
 **L5 – View und Index.** Speichere die Übersicht ohne Anlassfilter als View. Sie liefert vier Schichtzeilen, darunter Material = 1 für B. Mit Filter auf A stimmen alle drei Zeilen mit deiner Übersicht überein. Lege einen einfachen Index für einen konkreten Filter an. Zeige im Objektbrowser Tabelle und Spalte. Begründe den möglichen Nutzen und einen Nachteil und prüfe, ob ein Schlüsselindex den Zugriff bereits abdeckt.
 
