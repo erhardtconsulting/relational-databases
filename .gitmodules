@@ -1,0 +1,3 @@
+[submodule "teacher"]
+	path = teacher
+	url = https://github.com/erhardtconsulting/relational-databases-teacher.git

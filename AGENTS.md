@@ -16,6 +16,7 @@ Published at <https://relational-databases.erhardt.consulting/> under CC-BY-SA 4
 | `slides/` | Lecture slides, one Marp file per chapter (`5 - SQL Basics.md`, `7a - …`), `themes/hftm.css`, `img/` | Marp CLI (npm) |
 | `exercises/<n>_<topic>/` | Exercise sheets with YAML front matter, rendered to PDF | Pandoc + `eisvogel` template |
 | `postgres/` | `verein.Dockerfile` + `sql/verein/0-schema.sql`, `1-data.sql`: the "Verein" (club) sample database used across exercises | PostgreSQL 17 container |
+| `teacher/` | Private submodule (`erhardtconsulting/relational-databases-teacher`): exams, solutions, and internal materials. Never published. | Pandoc + `eisvogel` (see `teacher/AGENTS.md`) |
 | `.github/workflows/` | `deploy-artifacts.yml` (book, PDFs, GitHub Pages), `build-pg-verein*.yml` / `build-container.yml` (container image) | GitHub Actions |
 | `.github/ISSUE_TEMPLATE/` | German issue form for reporting errors in course material | — |
 
@@ -107,6 +108,7 @@ Prefer Mermaid (` ```{mermaid} ` in MyST) for ER diagrams, flowcharts, and seque
 - Do not edit `package-lock.json` / `poetry.lock` by hand; use `npm` / `poetry`.
 - Docker image and GitHub Action versions are pinned by digest and managed by Renovate; do not bump them manually.
 - `postgres/verein.Dockerfile` contains intentional teaching-only default credentials; do not treat them as production secrets and do not add real secrets anywhere.
+- `teacher/` is a private submodule. Do not copy its content into public artifacts, do not enable recursive submodule checkout in CI, and never change its visibility without board approval.
 - Commit messages follow Conventional Commits (`feat(...)`, `fix(...)`, `chore(...)`, `ci(...)`).
 
 ## Learning-content merge policy
@@ -123,6 +125,7 @@ Additional rules for specific areas live in `.github/instructions/`. They apply 
 | `slides/**` (Marp decks, theme) | [`.github/instructions/slides.instructions.md`](.github/instructions/slides.instructions.md) |
 | `exercises/**` (Pandoc exercise sheets, solutions) | [`.github/instructions/exercises.instructions.md`](.github/instructions/exercises.instructions.md) |
 | `postgres/**`, any `*.sql` file, or SQL embedded in book, slides, or exercises | [`.github/instructions/sql.instructions.md`](.github/instructions/sql.instructions.md) |
+| `teacher/**` (private course materials, exams) | [`teacher/AGENTS.md`](teacher/AGENTS.md) (inside the submodule) |
 
 The global rules in this file always apply. If a path-specific rule conflicts with them, the path-specific rule wins for that area.
 
