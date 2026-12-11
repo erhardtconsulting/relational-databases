@@ -72,16 +72,11 @@ project:
       children:
         - file: 8_user_management/1_users_and_permissions.md
         - file: 8_user_management/2_conclusion.md
-    - title: Object-Relational Mapping (ORM)
-      file: 9_orm/0_intro.md
+    - title: Projektwerkstatt Verein
+      file: 9_projektwerkstatt/0_intro.md
       children:
-        - file: 9_orm/1_orm_basics.md
-        - file: 9_orm/2_advantages_disadvantages.md
-        - file: 9_orm/3_hibernate_jpa.md
-        - file: 9_orm/4_schema_versioning.md
-        - file: 9_orm/5_orm_alternatives.md
-        - file: 9_orm/6_limitations.md
-        - file: 9_orm/7_conclusion.md
+        - file: 9_projektwerkstatt/1_vorgehen.md
+        - file: 9_projektwerkstatt/2_conclusion.md
   license: CC-BY-SA-4.0
   open_access: true
 site:
@@ -95,6 +90,8 @@ site:
           url: https://relational-databases.erhardt.consulting/extras/#/exercises/4_acid_transaktionen
         - title: SQL Grundlagen
           url: https://relational-databases.erhardt.consulting/extras/#/exercises/5_sql_grundlagen
+        - title: Projektwerkstatt Verein – Projektauftrag und Feedbackbogen
+          url: https://relational-databases.erhardt.consulting/extras/#/exercises/9_projektwerkstatt
   options:
     logo_text: Relationale Datenbanken
     hide_outline: true
