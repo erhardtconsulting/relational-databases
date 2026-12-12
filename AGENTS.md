@@ -12,7 +12,7 @@ Published at <https://relational-databases.erhardt.consulting/> under CC-BY-SA 4
 
 | Path | Purpose | Tooling |
 |---|---|---|
-| `docs/` | Textbook (chapters `1_history` … `9_orm`), `myst.yml` (TOC, site nav), `references.bib` | MyST / Jupyter Book 2 (Poetry) |
+| `docs/` | Textbook (chapters `1_history` … `9_projektwerkstatt`), `myst.yml` (TOC, site nav), `references.bib` | MyST / Jupyter Book 2 (Poetry) |
 | `slides/` | Lecture slides, one Marp file per chapter (`5 - SQL Basics.md`, `7a - …`), `themes/hftm.css`, `img/` | Marp CLI (npm) |
 | `exercises/<n>_<topic>/` | Exercise sheets with YAML front matter, rendered to PDF | Pandoc + `eisvogel` template |
 | `postgres/` | `verein.Dockerfile` + `sql/verein/0-schema.sql`, `1-data.sql`: the "Verein" (club) sample database used across exercises | PostgreSQL 17 container |
@@ -20,7 +20,7 @@ Published at <https://relational-databases.erhardt.consulting/> under CC-BY-SA 4
 | `.github/workflows/` | `deploy-artifacts.yml` (book, PDFs, GitHub Pages), `build-pg-verein*.yml` / `build-container.yml` (container image) | GitHub Actions |
 | `.github/ISSUE_TEMPLATE/` | German issue form for reporting errors in course material | — |
 
-Chapter numbering is shared across book, slides, and exercises (1 history, 2 DBMS overview, 3 setup, 4 ACID/transactions, 5 SQL basics, 6 relations/normalization, 7 advanced SQL, 8 user management/DCL, 9 ORM). `exercises/8_exam_preparation` is exam preparation spanning chapters 4–8.
+Chapter numbering is shared across book, slides, and exercises (1 history, 2 DBMS overview, 3 setup, 4 ACID/transactions, 5 SQL basics, 6 relations/normalization, 7 advanced SQL, 8 user management/DCL, 9 Verein project workshop). `exercises/8_exam_preparation` is exam preparation spanning chapters 4–8.
 
 ### Current status and known gaps
 
