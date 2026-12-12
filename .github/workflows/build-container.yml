@@ -111,10 +111,10 @@ jobs:
       - name: Create multiarch-manifest
         run: |
           ARCHS=$(echo '${{ inputs.architectures }}' | jq -r '.[]')
-          buildah manifest create erhardtconsulting/relational-databases:${TAG}
+          buildah manifest create localhost/relational-databases:${TAG}
           for arch in $ARCHS; do
             echo "==> Adding: $arch"
-            buildah manifest add erhardtconsulting/relational-databases:${TAG} oci-archive:/tmp/relational-databases-${TAG}-${arch}.tar
+            buildah manifest add localhost/relational-databases:${TAG} oci-archive:/tmp/relational-databases-${TAG}-${arch}.tar
           done
         env:
           TAG: ${{ env.TAG }}
@@ -122,7 +122,7 @@ jobs:
       - name: Add tags
         run: |
           for registry in "ghcr.io"; do
-            buildah tag erhardtconsulting/relational-databases:${{ env.TAG }} ${registry}/erhardtconsulting/relational-databases:${{ env.TAG }}
+            buildah tag localhost/relational-databases:${{ env.TAG }} ${registry}/erhardtconsulting/relational-databases:${{ env.TAG }}
           done
           echo "PUSH_TAGS=${{ env.TAG }}" >> $GITHUB_ENV
 
@@ -130,7 +130,7 @@ jobs:
         if: ${{ inputs.latest }}
         run: |
           for registry in "ghcr.io"; do
-            buildah tag erhardtconsulting/relational-databases:${{ env.TAG }} ${registry}/erhardtconsulting/relational-databases:latest
+            buildah tag localhost/relational-databases:${{ env.TAG }} ${registry}/erhardtconsulting/relational-databases:latest
           done
           echo "PUSH_TAGS=${{ env.TAG }} latest" >> $GITHUB_ENV
 
