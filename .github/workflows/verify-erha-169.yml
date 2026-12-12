@@ -1,0 +1,22 @@
+name: "Verify ERHA-169 native container build"
+
+on:
+  pull_request:
+    branches:
+      - fix/erha-169-native-arch-runners
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  call-build-workflow:
+    name: Build native images and push manifest
+    uses: erhardtconsulting/relational-databases/.github/workflows/build-container.yml@1b9e3ea0d8fc9344c6e561a57a08bc2869a63337
+    with:
+      context: "postgres"
+      dockerfile: "postgres/verein.Dockerfile"
+      tag: verify-erha-169-1b9e3ea
+      latest: false
+      push: true
+    secrets: inherit
